@@ -4,9 +4,134 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:AiAvatar.Client"
+        xmlns:vm="clr-namespace:AiAvatar.Client.ViewModels"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="AI Avatar Studio — Модуль диалога" Height="720" Width="1200"
+        WindowStartupLocation="CenterScreen"
+        Background="#121218">
 
+    <Window.DataContext>
+        <vm:MainViewModel />
+    </Window.DataContext>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="320" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ЛЕВАЯ ЧАСТЬ: Сцена визуальной новеллы -->
+        <Grid Grid.Column="0" ClipToBounds="True">
+            <!-- Слой 1: Фон -->
+            <Image Source="{Binding BackgroundPath}" Stretch="UniformToFill" Opacity="0.85" />
+
+            <!-- Слой 2: Спрайт персонажа -->
+            <Image Source="{Binding CurrentSpritePath}"
+                   Stretch="Uniform"
+                   VerticalAlignment="Bottom"
+                   HorizontalAlignment="Center"
+                   Margin="0,40,0,140" />
+
+            <!-- Слой 3: Диалоговое окно (VN Box) -->
+            <Border VerticalAlignment="Bottom"
+                    Margin="24"
+                    Padding="20"
+                    CornerRadius="12"
+                    Background="#CC181824"
+                    BorderBrush="#5E5CE6"
+                    BorderThickness="1.5">
+                <StackPanel>
+                    <!-- Плашка с именем персонажа -->
+                    <Border Background="#5E5CE6"
+                            CornerRadius="6"
+                            Padding="10,4"
+                            HorizontalAlignment="Left"
+                            Margin="0,0,0,10">
+                        <TextBlock Text="{Binding AvatarName}"
+                                   Foreground="White"
+                                   FontWeight="Bold"
+                                   FontSize="15" />
+                    </Border>
+
+                    <!-- Текст реплики -->
+                    <TextBlock Text="{Binding CurrentDialogueText}"
+                               Foreground="#F2F2F7"
+                               FontSize="17"
+                               TextWrapping="Wrap"
+                               MinHeight="65"
+                               Margin="0,0,0,14" />
+
+                    <!-- Поле ввода пользователя -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBox Grid.Column="0"
+                                 Text="{Binding UserInput, UpdateSourceTrigger=PropertyChanged}"
+                                 Background="#262636"
+                                 Foreground="White"
+                                 BorderBrush="#44445A"
+                                 Padding="10,8"
+                                 FontSize="15"
+                                 VerticalContentAlignment="Center">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding SendMessageCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+
+                        <Button Grid.Column="1"
+                                Content="Отправить"
+                                Command="{Binding SendMessageCommand}"
+                                Margin="10,0,0,0"
+                                Padding="18,8"
+                                Background="#5E5CE6"
+                                Foreground="White"
+                                FontWeight="SemiBold"
+                                BorderThickness="0"
+                                Cursor="Hand" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+        <!-- ПРАВАЯ ЧАСТЬ: История диалога (Лог) -->
+        <Border Grid.Column="1" Background="#1A1A24" BorderBrush="#2E2E3E" BorderThickness="1,0,0,0">
+            <Grid Margin="14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0"
+                           Text="История диалога"
+                           Foreground="#A0A0B8"
+                           FontWeight="Bold"
+                           FontSize="16"
+                           Margin="0,0,0,12" />
+
+                <ListBox Grid.Row="1"
+                         ItemsSource="{Binding MessageHistory}"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="#242434" CornerRadius="8" Padding="10" Margin="0,0,0,8">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Sender}"
+                                               Foreground="#7D7AFF"
+                                               FontWeight="Bold"
+                                               FontSize="12" />
+                                    <TextBlock Text="{Binding Text}"
+                                               Foreground="#E5E5EA"
+                                               TextWrapping="Wrap"
+                                               Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
     </Grid>
 </Window>
