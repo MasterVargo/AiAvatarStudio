@@ -1,0 +1,6 @@
+@AiAvatar.Server_HostAddress = http://localhost:5184
+
+GET {{AiAvatar.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
